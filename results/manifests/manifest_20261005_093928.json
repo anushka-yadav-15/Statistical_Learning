@@ -1,0 +1,15 @@
+{
+  "timestamp": "20261005_093928",
+  "datasets": [
+    "ace_inhibitory"
+  ],
+  "models": [
+    "logistic_l2"
+  ],
+  "splits": [
+    "random"
+  ],
+  "seed": 42,
+  "n_experiments": 1,
+  "output_file": "C:\\Users\\anuskha\\Statistical_Learning\\results\\tables\\results_20261005_093928.csv"
+}

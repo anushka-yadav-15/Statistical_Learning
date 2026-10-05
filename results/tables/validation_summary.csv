@@ -1,0 +1,6 @@
+dataset_name,train_rows,train_pos,train_neg,train_duplicates,train_invalid,test_rows,test_pos,test_neg,test_duplicates,test_invalid,train_test_overlap,total_invalid
+antimicrobial,13428,3876,9552,0,89,8953,2584,6369,0,76,0,165
+ace_inhibitory,1826,913,913,0,0,772,386,386,3,0,243,0
+anti_mrsa,796,118,678,0,0,199,30,169,0,0,0,0
+quorum_sensing,400,200,200,0,7,40,20,20,0,0,0,7
+bitter,512,256,256,0,0,128,64,64,0,0,0,0

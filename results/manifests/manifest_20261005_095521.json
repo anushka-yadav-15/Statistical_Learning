@@ -1,0 +1,16 @@
+{
+  "timestamp": "20261005_095521",
+  "datasets": [
+    "ace_inhibitory"
+  ],
+  "models": [
+    "random_forest"
+  ],
+  "splits": [
+    "random"
+  ],
+  "seed": 42,
+  "n_experiments_new": 1,
+  "total_master_records": 1,
+  "master_file": "C:\\Users\\anuskha\\Statistical_Learning\\results\\tables\\results_master.csv"
+}

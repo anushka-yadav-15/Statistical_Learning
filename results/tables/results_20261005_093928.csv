@@ -1,0 +1,2 @@
+dataset,model,split,seed,timestamp,n_train,n_test,train_time_s,accuracy,balanced_accuracy,sensitivity,specificity,mcc,roc_auc,pr_auc,mcc_ci_lower,mcc_ci_upper,published_mcc,mcc_gap_vs_published
+ace_inhibitory,logistic_l2,random,42,2026-10-05T09:39:28.336821,1826,772,0.1,0.7823834196891192,0.7823834196891192,0.7823834196891192,0.7823834196891192,0.5647668393782384,0.8446535477462482,0.8402963184507591,0.5032024453764857,0.6225941392075693,0.703,-0.1382331606217616

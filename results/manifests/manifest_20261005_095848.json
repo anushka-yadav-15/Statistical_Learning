@@ -1,0 +1,28 @@
+{
+  "timestamp": "20261005_095848",
+  "datasets": [
+    "anti_mrsa"
+  ],
+  "models": [
+    "cnn",
+    "logistic_l1",
+    "logistic_l2",
+    "logistic_elasticnet",
+    "linear_svm",
+    "rbf_svm",
+    "random_forest",
+    "xgboost",
+    "majority_baseline"
+  ],
+  "splits": [
+    "random",
+    "homology_90",
+    "homology_70",
+    "homology_50",
+    "homology_40"
+  ],
+  "seed": 42,
+  "n_experiments_new": 45,
+  "total_master_records": 91,
+  "master_file": "C:\\Users\\anuskha\\Statistical_Learning\\results\\tables\\results_master.csv"
+}

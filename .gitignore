@@ -1,0 +1,22 @@
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+*.log
+
+# Large raw data & heavy embedding caches
+data/raw/*
+!data/raw/.gitkeep
+data/embeddings/*
+!data/embeddings/.gitkeep
+
+# Execution logs
+results/logs/*
+!results/logs/.gitkeep
