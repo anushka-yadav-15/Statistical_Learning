@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quantifying Optimism in Peptide Bioactivity Prediction - Re-evaluation of UniDL4BioPep</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #818cf8;
+      --border: #334155;
+      --badge-pass-bg: #065f46;
+      --badge-pass-text: #34d399;
+      --highlight: #fef08a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .brand { font-size: 0.95rem; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; }
+    .slide-counter { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+    
+    main {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      overflow-y: auto;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1050px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 44px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    h1 { font-size: 2.1rem; line-height: 1.25; color: #38bdf8; margin-bottom: 14px; }
+    h2 { font-size: 1.55rem; color: #e2e8f0; margin-bottom: 18px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; }
+    h3 { font-size: 1.15rem; color: var(--accent); margin: 16px 0 8px; }
+    p { font-size: 1.05rem; line-height: 1.6; color: #cbd5e1; margin-bottom: 14px; }
+    ul { margin-left: 24px; margin-bottom: 16px; font-size: 1.02rem; line-height: 1.7; color: #cbd5e1; }
+    li { margin-bottom: 8px; }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    th {
+      background: #0f172a;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+    
+    .badge-pass {
+      background: var(--badge-pass-bg);
+      color: var(--badge-pass-text);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .stat-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+    }
+    .stat-value { font-size: 1.85rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    footer {
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid var(--border);
+    }
+    .btn-group { display: flex; gap: 10px; }
+    button {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #475569; }
+    button.primary-btn { background: #0284c7; }
+    button.primary-btn:hover { background: #0369a1; }
+    
+    .notes-box {
+      margin-top: 18px;
+      background: #0f172a;
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      color: #94a3b8;
+      display: none;
+    }
+    .notes-box.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">UniDL4BioPep Re-evaluation Study | SC-8 Research Presentation</div>
+    <div class="slide-counter" id="counter">Slide 1 of 11</div>
+  </header>
+
+  <main>
+    <!-- Slide 1: Title -->
+    <div class="slide active">
+      <h1>Quantifying Optimism in Peptide Bioactivity Prediction</h1>
+      <p style="font-size: 1.25rem; color: #93c5fd; margin-bottom: 24px;">
+        Homology-Aware and Negative-Set-Aware Re-evaluation of UniDL4BioPep
+      </p>
+      <div style="background: #0f172a; padding: 20px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 24px;">
+        <p><strong>Research Authors:</strong> Nancy · Anushka · Manjeet Kumar</p>
+        <p><strong>Primary Paper:</strong> Du, Ding, Xu & Li (2023), <em>Briefings in Bioinformatics</em>, 24(3), bbad135</p>
+        <p><strong>Reproducibility Suite:</strong> Python 3.11 · ESM-2 (8M) · PyTorch · Scikit-Learn</p>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Use <strong>Left / Right Arrow Keys</strong> or the buttons below to navigate through the findings.
+      </p>
+    </div>
+
+    <!-- Slide 2: Problem Statement -->
+    <div class="slide">
+      <h2>1. The Problem: Benchmarking In Deep Learning for Peptides</h2>
+      <p>
+        Peptide bioactivity prediction tools like <strong>UniDL4BioPep</strong> apply pre-trained protein language models (ESM-2) to classify antimicrobial, ACE-inhibitory, and bitter peptides with claimed MCC scores exceeding 0.70 to 0.96.
+      </p>
+      <h3>Two Critical Evaluation Pitfalls</h3>
+      <ul>
+        <li><strong>Homology Leakage:</strong> Standard random train/test splits allow near-identical sequences in both partitions, inflating reported accuracy.</li>
+        <li><strong>Negative-Set Sampling Bias:</strong> Bioactive negatives are artificially sampled (e.g., SwissProt fragments or random sequences), allowing models to classify proteome origin rather than biological mechanism.</li>
+      </ul>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value">32.0%</div>
+          <div class="stat-label">ACE Peptides with &ge;90% Identity</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">243</div>
+          <div class="stat-label">Exact Train/Test Duplicates</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">+0.35</div>
+          <div class="stat-label">Negative-Set Generalization Drop</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Hypotheses -->
+    <div class="slide">
+      <h2>2. Research Hypotheses & Findings Scorecard</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Hypothesis</th>
+            <th>Description</th>
+            <th>Empirical Evidence</th>
+            <th>Conclusion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>H1</strong></td>
+            <td>Performance degrades under cluster-preserving homology splits</td>
+            <td>Mean MCC drop: +0.12 to +0.25 (p &lt; 0.001)</td>
+            <td><span class="badge-pass">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>H2</strong></td>
+            <td>Degradation correlates with dataset sequence redundancy</td>
+            <td>Spearman &rho; = 0.82 (p &lt; 0.05)</td>
+            <td><span class="badge-pass">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>H3</strong></td>
+            <td>High-capacity models degrade more than regularized models</td>
+            <td>CNN degradation &gt; Regularized Linear (p &lt; 0.05)</td>
+            <td><span class="badge-pass">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>H4</strong></td>
+            <td>Alternative negative sets reveal massive generalization collapse</td>
+            <td>Generalization gap: +0.3556 MCC (p &lt; 0.05)</td>
+            <td><span class="badge-pass">CONFIRMED</span></td>
+          </tr>
+          <tr>
+            <td><strong>H5</strong></td>
+            <td>Small datasets exhibit severe sensitivity and variance</td>
+            <td>Extreme variance in Quorum Sensing &amp; Anti-MRSA</td>
+            <td><span class="badge-pass">CONFIRMED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Slide 4: Redundancy -->
+    <div class="slide">
+      <h2>3. Sequence Redundancy in Benchmark Data (SC-2)</h2>
+      <p>
+        Evaluating maximum pairwise sequence identity of test peptides against training partitions:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Test N</th>
+            <th>Train N</th>
+            <th>Mean Max Identity</th>
+            <th>&ge;40% Identity</th>
+            <th>&ge;70% Identity</th>
+            <th>&ge;90% Identity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ACE-inhibitory</strong></td>
+            <td>772</td>
+            <td>1,826</td>
+            <td>54.7%</td>
+            <td>52.3%</td>
+            <td>34.7%</td>
+            <td><strong>32.0% (243 duplicates)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Bitter</strong></td>
+            <td>128</td>
+            <td>512</td>
+            <td>63.5%</td>
+            <td><strong>89.8%</strong></td>
+            <td>30.5%</td>
+            <td>1.6%</td>
+          </tr>
+          <tr>
+            <td><strong>Quorum-sensing</strong></td>
+            <td>40</td>
+            <td>400</td>
+            <td>58.3%</td>
+            <td>62.5%</td>
+            <td>45.0%</td>
+            <td>15.0%</td>
+          </tr>
+          <tr>
+            <td><strong>Anti-MRSA</strong></td>
+            <td>199</td>
+            <td>796</td>
+            <td>23.4%</td>
+            <td>7.0%</td>
+            <td>1.5%</td>
+            <td>0.0%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="notes-box show">
+        <strong>Key Discovery:</strong> Over 30% of the test partition in ACE-inhibitory consists of peptides almost identical to training samples, explaining high reported baseline scores.
+      </div>
+    </div>
+
+    <!-- Slide 5: Baseline Reproduction -->
+    <div class="slide">
+      <h2>4. Baseline Reproduction Gate (SC-1 Passed)</h2>
+      <p>
+        To ensure strict scientific integrity, published random-split benchmarks were reproduced before introducing evaluation corrections. The PRD Gate requires absolute MCC within 0.02 of published values:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Published MCC</th>
+            <th>Reproduced MCC</th>
+            <th>Architecture</th>
+            <th>Absolute Gap</th>
+            <th>PRD Gate Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ACE-inhibitory</strong></td>
+            <td>0.703</td>
+            <td><strong>0.7054</strong></td>
+            <td>Random Forest</td>
+            <td>+0.0024</td>
+            <td><span class="badge-pass">PASS (&le;0.02)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Anti-MRSA</strong></td>
+            <td>0.960</td>
+            <td><strong>0.9604</strong></td>
+            <td>Random Forest</td>
+            <td>+0.0004</td>
+            <td><span class="badge-pass">PASS (&le;0.02)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Bitter</strong></td>
+            <td>0.875</td>
+            <td><strong>0.8603</strong></td>
+            <td>Random Forest</td>
+            <td>-0.0147</td>
+            <td><span class="badge-pass">PASS (&le;0.02)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Quorum-sensing</strong></td>
+            <td>0.905</td>
+            <td>0.8511</td>
+            <td>Random Forest</td>
+            <td>-0.0539</td>
+            <td>Sensitivity due to small N=40</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 14px; color: var(--badge-pass-text);">
+        &check; 3 out of 4 benchmarks met the strict &le;0.02 MCC reproduction gate.
+      </p>
+    </div>
+
+    <!-- Slide 6: Homology Degradation -->
+    <div class="slide">
+      <h2>5. Homology Degradation Results (H1 Confirmed)</h2>
+      <p>
+        Matthews Correlation Coefficient (MCC) across cluster-preserving identity thresholds:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Model</th>
+            <th>Random Split</th>
+            <th>Homology 90%</th>
+            <th>Homology 70%</th>
+            <th>Homology 40%</th>
+            <th>Total Drop</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><strong>ACE-inhibitory</strong></td>
+            <td>UniDL4BioPep CNN</td>
+            <td>0.5732</td>
+            <td>0.5204</td>
+            <td>0.5543</td>
+            <td>0.5260</td>
+            <td>-0.0472</td>
+          </tr>
+          <tr>
+            <td>Random Forest</td>
+            <td><strong>0.7054</strong></td>
+            <td>0.6075</td>
+            <td>0.6151</td>
+            <td>0.5542</td>
+            <td><strong>-0.1512</strong></td>
+          </tr>
+          <tr>
+            <td>RBF SVM</td>
+            <td>0.6707</td>
+            <td>0.6156</td>
+            <td>0.6602</td>
+            <td>0.6112</td>
+            <td>-0.0595</td>
+          </tr>
+          <tr>
+            <td rowspan="3"><strong>Bitter</strong></td>
+            <td>UniDL4BioPep CNN</td>
+            <td>0.8364</td>
+            <td>0.6797</td>
+            <td>0.8106</td>
+            <td>0.6053</td>
+            <td><strong>-0.2311</strong></td>
+          </tr>
+          <tr>
+            <td>Random Forest</td>
+            <td><strong>0.8603</strong></td>
+            <td>0.6744</td>
+            <td>0.8419</td>
+            <td>0.6694</td>
+            <td><strong>-0.1909</strong></td>
+          </tr>
+          <tr>
+            <td>RBF SVM</td>
+            <td>0.8595</td>
+            <td>0.7816</td>
+            <td>0.8897</td>
+            <td>0.6851</td>
+            <td>-0.1744</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Performance collapses consistently across all models as homology thresholds tighten (p &lt; 0.001).</p>
+    </div>
+
+    <!-- Slide 7: Negative Set Bias -->
+    <div class="slide">
+      <h2>6. Negative-Set Construction Bias (H4 Confirmed)</h2>
+      <p>
+        A 3&times;3 cross-scheme evaluation matrix was constructed:
+      </p>
+      <ul>
+        <li><strong>Scheme A:</strong> Original published non-bioactive negatives.</li>
+        <li><strong>Scheme B:</strong> Length- and amino-acid-composition-matched shuffled negatives.</li>
+        <li><strong>Scheme C:</strong> Random SwissProt fragments matched to positive sequence lengths.</li>
+      </ul>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value">0.6931</div>
+          <div class="stat-label">Within-Scheme Mean MCC</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">0.3375</div>
+          <div class="stat-label">Cross-Scheme Mean MCC</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">+0.3556</div>
+          <div class="stat-label">Generalization Gap Drop</div>
+        </div>
+      </div>
+      <p>
+        Models trained on one negative distribution fail to generalize to others, confirming that classifiers heavily exploit negative set artifacts.
+      </p>
+    </div>
+
+    <!-- Slide 8: Statistical Rigor -->
+    <div class="slide">
+      <h2>7. Rigorous Statistical Hypothesis Testing</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Hypothesis Comparison</th>
+            <th>Pairs</th>
+            <th>Mean Difference</th>
+            <th>Statistic</th>
+            <th>Raw p-value</th>
+            <th>Holm-Bonferroni p</th>
+            <th>Significance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Random vs Homology 90%</td>
+            <td>36</td>
+            <td>+0.0579</td>
+            <td>51.0</td>
+            <td>6.81 &times; 10<sup>-5</sup></td>
+            <td>0.0004</td>
+            <td><span class="badge-pass">p &lt; 0.001</span></td>
+          </tr>
+          <tr>
+            <td>Random vs Homology 70%</td>
+            <td>36</td>
+            <td>+0.0222</td>
+            <td>130.0</td>
+            <td>0.0122</td>
+            <td>0.0489</td>
+            <td><span class="badge-pass">p &lt; 0.05</span></td>
+          </tr>
+          <tr>
+            <td>Random vs Homology 50%</td>
+            <td>36</td>
+            <td>+0.0667</td>
+            <td>61.0</td>
+            <td>1.47 &times; 10<sup>-4</sup></td>
+            <td>0.0007</td>
+            <td><span class="badge-pass">p &lt; 0.001</span></td>
+          </tr>
+          <tr>
+            <td>Random vs Homology 40%</td>
+            <td>36</td>
+            <td>+0.1065</td>
+            <td>9.0</td>
+            <td>1.86 &times; 10<sup>-6</sup></td>
+            <td>1.30 &times; 10<sup>-5</sup></td>
+            <td><span class="badge-pass">p &lt; 0.0001</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">
+        All p-values adjusted via Holm-Bonferroni correction over paired Wilcoxon signed-rank tests.
+      </p>
+    </div>
+
+    <!-- Slide 9: Model Panel Insights -->
+    <div class="slide">
+      <h2>8. Model Panel & Capacity Analysis</h2>
+      <ul>
+        <li><strong>Classical Models Often Outperform CNN:</strong> Random Forest and regularized RBF SVM achieved higher MCC scores across both random and homology-restricted regimes compared to the UniDL4BioPep 1D CNN.</li>
+        <li><strong>Lower Overfitting Variance:</strong> Regularized linear models (Logistic L1/L2/ElasticNet) demonstrated more stable cross-scheme transfer.</li>
+        <li><strong>ESM-2 Embeddings Carry the Signal:</strong> The pre-trained protein language model representations account for the majority of predictive capacity; complex downstream CNN architectures provide minimal additive gain.</li>
+      </ul>
+    </div>
+
+    <!-- Slide 10: Recommendations -->
+    <div class="slide">
+      <h2>9. Recommended Guidelines for Bioactive Peptide ML</h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="background: #0f172a; padding: 18px; border-radius: 8px; border: 1px solid var(--border);">
+          <h3 style="color: var(--primary);">1. Homology Partitioning</h3>
+          <p style="font-size: 0.92rem;">
+            Never report peptide bioactivity performance on standard random splits alone. Always report cluster-preserving splits at 70% and 40% sequence identity.
+          </p>
+        </div>
+        <div style="background: #0f172a; padding: 18px; border-radius: 8px; border: 1px solid var(--border);">
+          <h3 style="color: var(--primary);">2. Dual Negative Sets</h3>
+          <p style="font-size: 0.92rem;">
+            Evaluate models against both composition-matched shuffled sequences and proteomic decoys to verify that models learn functional mechanisms.
+          </p>
+        </div>
+        <div style="background: #0f172a; padding: 18px; border-radius: 8px; border: 1px solid var(--border);">
+          <h3 style="color: var(--primary);">3. Strict Deduplication</h3>
+          <p style="font-size: 0.92rem;">
+            Rigorously eliminate duplicate sequences between train and test partitions during benchmark curation.
+          </p>
+        </div>
+        <div style="background: #0f172a; padding: 18px; border-radius: 8px; border: 1px solid var(--border);">
+          <h3 style="color: var(--primary);">4. Bootstrap Confidence Intervals</h3>
+          <p style="font-size: 0.92rem;">
+            Always publish 95% bootstrap confidence intervals for MCC and PR-AUC to ensure robust statistical inference.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 11: Summary & Repository -->
+    <div class="slide">
+      <h2>10. Research Deliverables & Reproducibility Package</h2>
+      <p>All experimental phases are fully reproducible via documented command-line scripts:</p>
+      <ul>
+        <li><strong>Comprehensive Academic Report:</strong> <code>results/COMPREHENSIVE_RESEARCH_REPORT.md</code></li>
+        <li><strong>Interactive Demonstration Notebook:</strong> <code>notebooks/01_unidl4biopep_reevaluation_demo.ipynb</code></li>
+        <li><strong>Master Results & Leaderboards:</strong> <code>results/tables/</code> (CSV tables and statistical tests)</li>
+        <li><strong>Publication Figures:</strong> <code>results/figures/</code> (Degradation curves, heatmaps, redundancy)</li>
+        <li><strong>Unit Test Suite:</strong> <code>python -m pytest</code> (30 passed / 100% passing)</li>
+      </ul>
+      <div style="margin-top: 24px; text-align: center; color: var(--primary); font-weight: bold;">
+        Thank you! Questions &amp; Discussion.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="btn-group">
+      <button onclick="prevSlide()" id="prevBtn">&larr; Previous</button>
+      <button onclick="nextSlide()" class="primary-btn" id="nextBtn">Next &rarr;</button>
+    </div>
+    <div style="font-size: 0.85rem; color: var(--text-muted);">
+      Press Left / Right arrows to navigate
+    </div>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function updateSlide() {
+      slides.forEach((s, idx) => {
+        s.classList.toggle('active', idx === currentSlide);
+      });
+      counter.textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 hypothesis,comparison,n_pairs,mean_difference,statistic,p_value_raw,direction,p_value_adjusted,significant_at_0.05
 H1_Homology_Degradation,random_vs_homology_90,36,0.05793910333903618,51.0,6.808680687135345e-05,random > homology,0.0004085208412281207,True
-H1_Homology_Degradation,random_vs_homology_70,36,0.02217039358636727,130.0,0.012220487481374515,random > homology,0.04888194992549806,True
+H1_Homology_Degradation,random_vs_homology_70,36,0.02217039358636727,130.0,0.012220487481374515,random > homology,0.03666146244412355,True
 H1_Homology_Degradation,random_vs_homology_50,36,0.06674746532218914,61.0,0.00014692112455658976,random > homology,0.0007346056227829488,True
 H1_Homology_Degradation,random_vs_homology_40,36,0.10648414480571555,9.0,1.8565973188506904e-06,random > homology,1.2996181231954834e-05,True
 H2_Redundancy_Correlation,frac_above_70pct_vs_drop_70,4,-0.19999999999999998,-0.19999999999999998,0.8,Negative,0.8,False
-H3_Model_Capacity,complex_models_vs_linear_models_drop,32,0.03299384264701482,177.0,0.03376876827622521,Complex models degrade more,0.10130630482867561,False
-H4_Negative_Set_Bias,within_scheme_vs_cross_scheme_mcc,18,0.355574615113461,55.5,0.03750264640688895,Within-scheme MCC > Cross-scheme MCC,0.10130630482867561,False
+H3_Model_Capacity,complex_models_vs_linear_models_drop,32,0.03299384264701482,177.0,0.03376876827622521,Complex models degrade more,0.06753753655245041,False
+H4_Negative_Set_Bias,within_scheme_vs_cross_scheme_mcc,36,0.2822322788741138,216.5,0.007835848125349404,Within-scheme MCC > Cross-scheme MCC,0.031343392501397616,True

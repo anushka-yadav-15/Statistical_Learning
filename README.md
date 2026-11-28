@@ -60,6 +60,7 @@ Cross-scheme 3×3 evaluation matrix (Train on Scheme A/B/C $\times$ Test on Sche
 Statistical_Learning/
 ├── README.md                               # Project summary & results
 ├── PRD_UniDL4BioPep_Antigravity_Optimized.md # Formal PRD specification
+├── PROJECT_MASTER_DOCUMENTATION.md         # Exhaustive project & file encyclopedia
 ├── requirements.txt                        # Python dependencies
 ├── .gitignore                              # Git exclusion rules
 │
@@ -85,7 +86,11 @@ Statistical_Learning/
 │   ├── run_experiment.py                   # Phase 6: Model panel evaluation matrix
 │   ├── run_negative_experiment.py          # Phase 7: 3x3 Negative-set cross-evaluation
 │   ├── run_statistics.py                   # Phase 9: Hypothesis tests & p-value corrections
-│   └── generate_report.py                  # Phase 10: Figure generation & comprehensive report
+│   ├── generate_report.py                  # Phase 10: Figure generation & comprehensive report
+│   └── build_inline_compendium.py          # Standalone compendium generator
+│
+├── notebooks/                              # Interactive research walkthroughs
+│   └── 01_unidl4biopep_reevaluation_demo.ipynb
 │
 ├── tests/                                  # 100% passing test suite (30 unit tests)
 │   ├── test_config.py
@@ -98,6 +103,11 @@ Statistical_Learning/
 │
 └── results/                                # Scientific outputs
     ├── COMPREHENSIVE_RESEARCH_REPORT.md    # Full academic evaluation report
+    ├── COMPLETE_RESULTS_COMPENDIUM.html    # Standalone HTML compendium (embedded figures)
+    ├── COMPLETE_RESULTS_COMPENDIUM.md      # Self-contained Markdown compendium
+    ├── presentation/                       # SC-8 research presentation deliverables
+    │   ├── UniDL4BioPep_Reevaluation_Presentation.html  # Interactive slide deck
+    │   └── UniDL4BioPep_Reevaluation_Presentation.md    # Marp presentation deck
     ├── tables/                             # CSV tables (leaderboards, tests, matrices)
     └── figures/                            # High-resolution publication plots
 ```
